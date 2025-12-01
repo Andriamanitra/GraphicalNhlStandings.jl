@@ -26,23 +26,34 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
+
       - name: Setup Pages
-        uses: actions/configure-pages@v2
+        uses: actions/configure-pages@v5
+
       - name: Setup Julia
         uses: julia-actions/setup-julia@latest
         with:
           version: "1.11.1"
+
       - name: Install dependencies
-        run: "julia --project -e 'using Pkg; Pkg.instantiate()'"
+        run: |
+          julia --project -e 'using Pkg; Pkg.instantiate()'
+
       - name: Create standings.html
-        run: "julia --project -e 'using GraphicalNhlStandings; plot_standings(fetch_schedule)'"
+        run: |
+          julia --project -e 'using GraphicalNhlStandings; plot_standings(fetch_schedule)'
+
       - name: Move standings.html to a directory to be uploaded
-        run: "mkdir upload && mv standings.html upload/index.html"
+        run: |
+          mkdir upload && mv standings.html upload/index.html
+
       - name: Upload standings.html
-        uses: actions/upload-pages-artifact@v1
+        uses: actions/upload-artifact@v4
         with:
-          path: './upload'
+          name: github-pages
+          path: ./upload
+
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v1
+        uses: actions/deploy-pages@v4
